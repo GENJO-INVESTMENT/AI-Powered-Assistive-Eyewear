@@ -1,0 +1,5 @@
+# Ignore everything in this folder
+*
+
+# But do not ignore this .gitignore file itself
+!.gitignore

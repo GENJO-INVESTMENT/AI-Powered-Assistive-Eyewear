@@ -1,0 +1,15 @@
+# PyCharm IDE
+.idea/
+
+# Virtual environment
+.venv/
+/venv/
+env/
+/env/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Initial commit message file
+inital_commit_message.txt
