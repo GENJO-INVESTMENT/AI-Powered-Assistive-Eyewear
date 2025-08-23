@@ -68,6 +68,7 @@ def find_project_root(project_name: str = None) -> Path:
     return current_path
 
 
+# basic utility functions, user-facing tools
 class UtilityFunctions:
     """
     A collection of utility functions that can be called as tools by the LLM.
@@ -86,6 +87,16 @@ class UtilityFunctions:
             print(f"UtilityFunctions: (Ignoring timezone '{timezone}' for now, returning local time).")
         current_time = datetime.datetime.now().strftime("%I:%M %p on %A, %B %d, %Y")
         return f"The current local time is {current_time}."
+
+    @staticmethod
+    def money_counter():
+        """
+        Simulates counting money using a camera/sensor.
+        For now, returns a fixed mock amount in UGX.
+        """
+        print("UtilityFunctions: Simulating money counting...")
+        mock_amount = 25000 # Example: 25,000 Ugandan Shillings
+        return f"{mock_amount:,.0f} Uganda Shillings" # Format with comma for thousands
 
     # Add other utility functions here as needed
     # def get_date(self):

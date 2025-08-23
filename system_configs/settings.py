@@ -9,6 +9,7 @@ ROOT_DIR = find_project_root()
 MODEL_DIR: Path = ROOT_DIR / 'models'
 DATA_DIR: Path = ROOT_DIR / 'shared_data'
 LOGS_DIR: Path = ROOT_DIR / 'system_logs'
+CONFIGS_DIR: Path = ROOT_DIR / 'system_configs'
 
 
 #----------------------------------------------------------------------------
@@ -28,8 +29,21 @@ faster_whisper_settings = {
 
 
 #----------------------------------------------------------------------------
-                                # TTS
+                                # LLM (AZOORA)
 #----------------------------------------------------------------------------
-tts_setting = {
-    None: None
+LLM_BASE_PROMPT_PATH: Path = CONFIGS_DIR / 'system_prompts' / 'assistant_system_prompt.txt'
+
+ollama_llm_settings = {
+    'OLLAMA_HOST': 'http://localhost:11434',
+    'OLLAMA_MODEL_NAME': 'azoora:1.0',
+    'TEMPERATURE': 0.7,
+    'MAX_TOKENS': 150,
+    'SYSTEM_PROMPT_PATH': LLM_BASE_PROMPT_PATH
 }
+
+
+#----------------------------------------------------------------------------
+                                # CURRENCY DETECTOR
+#----------------------------------------------------------------------------
+CURRENCY_MODEL_DIR: Path = MODEL_DIR / 'yolo_models' / 'currency'
+COINS_MODEL_PATH: Path = CURRENCY_MODEL_DIR / 'coins_e40_best.pt'

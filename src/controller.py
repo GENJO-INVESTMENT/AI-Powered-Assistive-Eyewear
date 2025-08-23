@@ -2,35 +2,39 @@
 import time
 import threading
 import keyboard  # For development purposes to simulate external external_triggers
-import json  # To parse simulated LLM JSON tool calls
+import json  # To parse LLM's JSON tool calls (when present)
 
 # Import your WhisperTranscriber class
 from src.inputs.voice_input import WhisperTranscriber
-# Import the actual utility functions
-from src.utils import UtilityFunctions
+# Import the central AppTools interface
+from src.app_tools import AppTools
+# Import the actual LLM Assistant
+from src.assistant.llm import LLMAssistant
 
 
 class Controller:
     """
     Orchestrates the AI-Powered Assistive Eyewear application.
     Manages input (voice, simulated buttons), coordinates with the transcriber
-    and tool execution, and handles overall application flow with interrupt capabilities.
+    and LLM assistant, and handles overall application flow with interrupt capabilities.
     """
 
     def __init__(self):
         print("Controller initializing...")
         self.transcriber = WhisperTranscriber()
 
-        # Instantiate your utility functions (these act as your tools)
-        self.utility_tools = UtilityFunctions()
+        # Instantiate the central AppTools interface (contains callable functions)
+        self.app_tools = AppTools()  # CurrencyDetector is now initialized within AppTools
+        # Instantiate the LLM Assistant (Azoora)
+        self.llm_assistant = LLMAssistant()
 
-        # Map tool names (as defined for LLM) to actual methods in your project
-        # For now, only 'get_current_time' is mapped to src/utils.py's tell_time
+        # Map tool names (as defined for LLM in system prompt) to methods within AppTools
         self.tool_map = {
-            "get_current_time": self.utility_tools.tell_time,
-            # Add other tools here as you implement them:
-            # "read_text_from_camera": self.vision_module.read_text,
-            # "describe_object_in_view": self.vision_module.describe_object,
+            "get_current_time": self.app_tools.get_current_time,
+            "money_counter": self.app_tools.money_counter,
+            # Future: add other tools here as you implement them (e.g., from AppTools):
+            # "read_text_from_camera": self.app_tools.read_text_from_camera,
+            # "describe_object_in_view": self.app_tools.describe_object_in_view,
         }
 
         # Event to signal the main controller loop to stop
@@ -51,7 +55,6 @@ class Controller:
         """
         keyboard.add_hotkey('s', self._on_start_trigger)  # 'S' key to start/interrupt/restart recording
         keyboard.add_hotkey('x', self._on_stop_trigger)  # 'X' key to stop recording and process
-        # Removed 't' hotkey as per new request for keyword detection
         keyboard.add_hotkey('q', self._on_quit_trigger)  # 'Q' key to quit the application
         print("Keyboard shortcuts: 'S' (start/restart), 'X' (stop/process), 'Q' (quit)")
 
@@ -78,16 +81,19 @@ class Controller:
             full_utterance = self.transcriber.stop_and_transcribe()
             if full_utterance:
                 print(f"Controller: Previous utterance processed (from 'S' trigger): '{full_utterance}'")
-                self._dispatch_command_processing(full_utterance)  # Process the old command
+                # Immediately send the *previous* utterance to LLM for processing
+                self._dispatch_command_processing(full_utterance)
             else:
                 print("Controller: No valid utterance from previous recording (from 'S' trigger).")
             # Now, immediately start a new recording session
             self.transcriber.start_listening()
             print("Controller: New recording session started.")
+            # self.llm_assistant.reset_conversation_history() # Reset LLM conversation history for a fresh start with new recording (optional, but good for "new thought")
         # --- Priority 3: Start new recording if idle ---
         else:
             print("Controller: Starting new recording session.")
             self.transcriber.start_listening()
+            # self.llm_assistant.reset_conversation_history() # Reset LLM conversation history for a fresh start
 
     def _on_stop_trigger(self):
         """
@@ -120,8 +126,6 @@ class Controller:
         else:
             print("Controller: Not recording or processing. Ignoring STOP trigger.")
 
-    # Removed _on_test_tool_trigger as it's no longer needed for direct keyword mocking
-
     def _on_quit_trigger(self):
         """
         Callback for the 'quit' keyboard hotkey ('Q').
@@ -130,102 +134,125 @@ class Controller:
         print("\nController: QUIT trigger ('Q') received. Shutting down.")
         self._running.clear()  # Signal the main loop to stop
 
-    def _dispatch_command_processing(self, input_content, is_llm_response=False):
+    def _dispatch_command_processing(self, user_utterance):
         """
-        Starts the command processing in a separate thread.
+        Starts the command processing (sending to LLM) in a separate thread.
         This allows the controller to remain responsive to other input.
 
         Args:
-            input_content (str): Either a transcribed utterance or a simulated LLM JSON response.
-            is_llm_response (bool): True if input_content is already an LLM-formatted JSON response.
+            user_utterance (str): The raw transcribed command from the user.
         """
         # Ensure the interrupt event is clear for this new processing
         self._interrupt_processing_event.clear()
         self._command_processing_thread = threading.Thread(
-            target=self._process_input_content,  # Renamed target function
-            args=(input_content, is_llm_response, self._interrupt_processing_event)
+            target=self._process_user_utterance,  # Target function for LLM interaction
+            args=(user_utterance, self._interrupt_processing_event)
         )
         self._command_processing_thread.daemon = True
         self._command_processing_thread.start()
 
-    def _process_input_content(self, input_content, is_llm_response, interrupt_event):
+    def _process_user_utterance(self, user_utterance, interrupt_event):
         """
-        Processes either a raw transcribed utterance (sends to LLM or keyword-matches) or
-        a simulated LLM JSON response (executes tool).
+        Passes the transcribed utterance to the LLM assistant for processing.
+        Handles LLM response, including tool calls and natural language.
         This runs in a separate thread.
         """
-        print(f"Controller: Threaded processing starting for content: '{input_content}'")
+        print(f"Controller: Threaded processing starting for utterance: '{user_utterance}'")
         try:
-            llm_processed_output = None  # This will store either a tool_call dict or a string response
-
-            if is_llm_response:
-                # If it's already an LLM response (simulated from a direct source), parse it
-                try:
-                    llm_processed_output = json.loads(input_content)
-                except json.JSONDecodeError:
-                    print("Controller Error: Failed to decode simulated LLM JSON response.")
-                    self._speak_response("Error in simulated LLM response format.")
-                    return
-            else:
-                # This is a raw transcribed utterance. Check for keywords.
-                if "time" in input_content.lower():
-                    print("Controller: Detected keyword 'time'. Simulating LLM tool call for get_current_time.")
-                    llm_processed_output = {
-                        "tool_call": {
-                            "name": "get_current_time",
-                            "arguments": {}
-                        }
-                    }
-                else:
-                    # If no keyword matched, this is the future point for actual LLM integration
-                    print(f"Controller: No keyword matched. (Future LLM integration point for: '{input_content}')")
-                    llm_processed_output = f"You said: '{input_content}'. (No specific command detected yet, LLM integration pending)"
+            # Step 1: Send user utterance to LLM
+            llm_processed_output = self.llm_assistant.generate_response(user_utterance, interrupt_event)
 
             if interrupt_event.is_set():
-                print("Controller: Processing was interrupted before execution.")
+                print("Controller: LLM generation was interrupted.")
                 return  # Exit early if interrupted
 
-            # --- Tool Calling / Response Handling Logic ---
+            # Step 2: Handle LLM's initial response (could be tool call or natural language)
             if isinstance(llm_processed_output, dict) and "tool_call" in llm_processed_output:
                 tool_call = llm_processed_output["tool_call"]
                 tool_name = tool_call.get("name")
                 tool_args = tool_call.get("arguments", {})
 
-                print(f"Controller: Attempting to execute tool: {tool_name} with args: {tool_args}")
+                print(f"Controller: LLM requested tool: {tool_name} with args: {tool_args}")
                 if tool_name in self.tool_map:
                     try:
                         # Execute the actual tool function
                         tool_function = self.tool_map[tool_name]
                         tool_result = tool_function(**tool_args)
                         print(f"Controller: Tool '{tool_name}' executed. Result: '{tool_result}'")
-                        self._speak_response(f"Here is the result: {tool_result}")
+
+                        # Step 3: Send tool result back to LLM for humanoid response
+                        self._get_humanoid_response_from_llm(user_utterance, tool_name, tool_args, tool_result,
+                                                             interrupt_event)
+
                     except TypeError as e:
                         print(f"Controller Error: Invalid arguments for tool '{tool_name}': {e}")
                         self._speak_response(
                             f"I'm sorry, I couldn't use that tool with the provided information. Please try again.")
+                        # self.llm_assistant.reset_conversation_history() # Reset context on error
                     except Exception as e:
                         print(f"Controller Error: Failed to execute tool '{tool_name}': {e}")
                         self._speak_response(f"I encountered an error while trying to perform that action.")
+                        # self.llm_assistant.reset_conversation_history() # Reset context on error
                 else:
-                    print(f"Controller Error: Requested unknown tool: {tool_name}")
+                    print(f"Controller Error: LLM requested unknown tool: {tool_name}")
                     self._speak_response(f"I'm sorry, I don't know how to perform the action you requested.")
+                    # self.llm_assistant.reset_conversation_history() # Reset context on error
             elif isinstance(llm_processed_output, str):
-                # If it's a natural language response string
-                print(f"Controller: Direct response: '{llm_processed_output}'")
+                # LLM returned a natural language response directly
+                print(f"Controller: LLM responded: '{llm_processed_output}'")
                 self._speak_response(llm_processed_output)
             else:
                 print(
-                    f"Controller: Unhandled processing output type: {type(llm_processed_output)}, content: {llm_processed_output}")
+                    f"Controller: Unhandled LLM response type: {type(llm_processed_output)}, content: {llm_processed_output}")
                 self._speak_response("I'm sorry, I couldn't understand the response from my internal system.")
 
         except Exception as e:
-            print(f"Controller: Error during input content processing: {e}")
+            print(f"Controller: Error during LLM interaction: {e}")
             self._speak_response("I'm sorry, I encountered an internal error while processing your request.")
+            # self.llm_assistant.reset_conversation_history() # Reset context on error
         finally:
-            print("Controller: Command processing thread finished.")
-            # Clear the interrupt event only if this thread actually finished its work without external interruption
+            print("Controller: Command processing thread finished for initial LLM call.")
+            # Clear the interrupt event only if this thread finished its work without external interruption
             if interrupt_event.is_set() and threading.current_thread() == self._command_processing_thread:
                 interrupt_event.clear()
+
+    def _get_humanoid_response_from_llm(self, original_utterance, tool_name, tool_args, tool_result, interrupt_event):
+        """
+        Sends the tool's result back to the LLM to generate a natural language, humanoid response.
+        This is the second stage of the LLM interaction.
+        """
+        if interrupt_event.is_set():
+            print("Controller: Interrupted before generating humanoid response.")
+            return
+
+        print(f"Controller: Sending tool result back to LLM for humanoid response...")
+        tool_feedback_message = (
+            f"User's original request: '{original_utterance}'\n"
+            f"I (Azoora) called the tool '{tool_name}' with arguments {tool_args}.\n"
+            f"The tool returned the following result: '{tool_result}'\n"
+            f"Based on this, provide a concise and helpful natural language response to the user."
+        )
+
+        try:
+            humanoid_response = self.llm_assistant.generate_response(tool_feedback_message, interrupt_event)
+
+            if interrupt_event.is_set():
+                print("Controller: Humanoid response generation was interrupted.")
+                return
+
+            if isinstance(humanoid_response, str):
+                print(f"Controller: Humanoid response from LLM: '{humanoid_response}'")
+                self._speak_response(humanoid_response)
+            else:
+                print(f"Controller: Warning: LLM returned unexpected format for humanoid response: {humanoid_response}")
+                self._speak_response("I performed the action, but I'm having trouble phrasing the result.")
+
+            # self.llm_assistant.reset_conversation_history() # Reset conversation history after a full command-response cycle (optional, for stateless turns)
+
+        except Exception as e:
+            print(f"Controller: Error generating humanoid response: {e}")
+            self._speak_response("I performed the action, but encountered an error in generating my response.")
+            # self.llm_assistant.reset_conversation_history()
 
     def _speak_response(self, text):
         """
@@ -254,6 +281,11 @@ class Controller:
             # Stop recording if active
             if self.transcriber.is_recording:
                 self.transcriber.stop_and_transcribe()
+
+            # --- Release AppTools resources (e.g., camera) ---
+            if self.app_tools:
+                self.app_tools.release_resources()
+            # ---------------------------------------------------
 
             # Interrupt any ongoing command processing
             if self._command_processing_thread and self._command_processing_thread.is_alive():
