@@ -1,5 +1,7 @@
 from pathlib import Path
 import inspect
+import datetime
+
 
 def find_project_root(project_name: str = None) -> Path:
     """
@@ -65,3 +67,26 @@ def find_project_root(project_name: str = None) -> Path:
 
     return current_path
 
+
+class UtilityFunctions:
+    """
+    A collection of utility functions that can be called as tools by the LLM.
+    """
+    @staticmethod
+    def tell_time(timezone=None):
+        """
+        Returns the current local time in a user-friendly format.
+        Args:
+            timezone (str, optional): An optional timezone string (e.g., 'America/New_York').
+                                      Currently, this mock implementation only returns local time.
+        """
+        # In a real application, you'd use a library like 'pytz' or 'zoneinfo'
+        # to handle timezones. For this mock, we'll just return local time.
+        if timezone:
+            print(f"UtilityFunctions: (Ignoring timezone '{timezone}' for now, returning local time).")
+        current_time = datetime.datetime.now().strftime("%I:%M %p on %A, %B %d, %Y")
+        return f"The current local time is {current_time}."
+
+    # Add other utility functions here as needed
+    # def get_date(self):
+    #     return f"Today's date is {datetime.date.today().strftime('%A, %B %d, %Y')}."
