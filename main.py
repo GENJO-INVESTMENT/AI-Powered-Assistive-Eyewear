@@ -4,7 +4,7 @@ import system_configs.settings as settings
 from src.controller import Controller
 
 
-# Ensuring the project root is in the Python path for imports to work
+# Ensuring the project roost is in the Python path for imports to work
 project_root = settings.ROOT_DIR
 
 

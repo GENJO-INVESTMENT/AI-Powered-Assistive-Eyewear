@@ -88,16 +88,16 @@ class UtilityFunctions:
         current_time = datetime.datetime.now().strftime("%I:%M %p on %A, %B %d, %Y")
         return f"The current local time is {current_time}."
 
-    @staticmethod
-    def money_counter():
-        """
-        Simulates counting money using a camera/sensor.
-        For now, returns a fixed mock amount in UGX.
-        """
-        print("UtilityFunctions: Simulating money counting...")
-        mock_amount = 25000 # Example: 25,000 Ugandan Shillings
-        return f"{mock_amount:,.0f} Uganda Shillings" # Format with comma for thousands
-
-    # Add other utility functions here as needed
-    # def get_date(self):
-    #     return f"Today's date is {datetime.date.today().strftime('%A, %B %d, %Y')}."
+    # @staticmethod
+    # def money_counter():
+    #     """
+    #     Simulates counting money using a camera/sensor.
+    #     For now, returns a fixed mock amount in UGX.
+    #     """
+    #     print("UtilityFunctions: Simulating money counting...")
+    #     mock_amount = 25000 # Example: 25,000 Ugandan Shillings
+    #     return f"{mock_amount:,.0f} Uganda Shillings" # Format with comma for thousands
+    #
+    # # Add other utility functions here as needed
+    # # def get_date(self):
+    # #     return f"Today's date is {datetime.date.today().strftime('%A, %B %d, %Y')}."

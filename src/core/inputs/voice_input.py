@@ -4,7 +4,7 @@ import os
 import time
 import warnings
 import threading
-import keyboard
+import keyboard # <-- to mock input during development
 from faster_whisper import WhisperModel
 
 from system_configs.settings import faster_whisper_settings
@@ -28,7 +28,7 @@ class WhisperTranscriber:
         """
         print("Initializing WhisperTranscriber...")
         # Audio recording parameters
-        self.FORMAT = pyaudio.paInt16  # 16-bit resolution
+        self.FORMAT = pyaudio.paInt16  # 16-bit resolution (audio quality controller)
         self.CHANNELS = configs['CHANNELS']
         self.RATE = configs['RATE']
         self.CHUNK = configs['CHUNK']
@@ -97,6 +97,7 @@ class WhisperTranscriber:
             return
 
         try:
+            # open a stream
             self.stream = self.audio.open(format=self.FORMAT,
                                         channels=self.CHANNELS,
                                         rate=self.RATE,
@@ -234,7 +235,8 @@ class WhisperTranscriber:
             except Exception as e:
                 print(f"Error removing temporary audio file during shutdown: {e}")
 
-# --- Example Usage (mimicking main.py interaction for development with keyboard) ---
+
+# --- Example Usage (mimicking controller.py interaction for development with keyboard) ---
 if __name__ == "__main__":
 
     transcriber = WhisperTranscriber()

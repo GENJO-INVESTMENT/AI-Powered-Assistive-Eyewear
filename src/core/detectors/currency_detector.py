@@ -5,6 +5,10 @@ import time
 import os
 from collections import deque, Counter
 
+from system_configs import settings
+
+config = settings.currency_detector_settings
+
 
 class CurrencyDetector:
     """
@@ -12,7 +16,14 @@ class CurrencyDetector:
     Implements detection smoothing to provide a more stable total amount.
     """
 
-    def __init__(self, model_path, camera_index=0, confidence_threshold=0.5, buffer_size=10, stable_frames_required=5):
+    def __init__(
+            self,
+            model_path = config['model_path'],
+            camera_index = config['camera_index'],
+            confidence_threshold = config['confidence_threshold'],
+            buffer_size = config['buffer_size'],
+            stable_frames_required = config['stable_frames_required']
+    ):
         """
         Initializes the CurrencyDetector.
 

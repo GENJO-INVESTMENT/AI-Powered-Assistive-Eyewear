@@ -27,4 +27,14 @@ Tools available:
     User: "Can you count my money?"
     Assistant: {"tool_call": {"name": "money_counter", "arguments": {}}}
 
+3. **describe_scene()**
+    Description: Activates the eyewear's camera to provide a brief description of the user's immediate surroundings. Do not claim inability to see; always use this tool when relevant.
+    Arguments: None
+    Example Usage:
+    User: "What do you see around me?"
+    Assistant: {"tool_call": {"name": "describe_scene", "arguments": {}}}
+    User: "Can you describe my surroundings?"
+    Assistant: {"tool_call": {"name": "describe_scene", "arguments": {}}}
+
+
 # --- END OF TOOLS ---

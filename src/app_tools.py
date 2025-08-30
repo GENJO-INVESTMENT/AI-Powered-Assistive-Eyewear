@@ -1,11 +1,9 @@
-# src/app_tools.py
 # This file serves as the central interface for all tool functions that the LLM can call.
 
 # Import individual tool-specific classes/modules here
-import os
 from src.utils import UtilityFunctions
-from src.detectors.currency_detector import CurrencyDetector  # Import the new CurrencyDetector
-from system_configs.settings import COINS_MODEL_PATH
+from src.core.detectors.currency_detector import CurrencyDetector  # CurrencyDetector Tool
+from src.core.detectors.vision import VisionTools  # Vision Tools
 
 
 class AppTools:
@@ -17,15 +15,13 @@ class AppTools:
     """
 
     def __init__(self):
-        # Instantiate each major tool category/module here
+        # Instantiating each major tool category/module
         self.utility_functions = UtilityFunctions()
 
-        # --- Initialize CurrencyDetector ---
-        yolo_model_path = str(COINS_MODEL_PATH)
-
-        # You can adjust camera_index (0 for default, 1 for DroidCam usually) and other params here
-        self.currency_detector = CurrencyDetector(model_path=yolo_model_path, camera_index=0)
-        # -----------------------------------
+        # --- Initialize Tool Modules ---
+        self.currency_detector = CurrencyDetector()
+        self.vision_tools = VisionTools()
+        # -------------------------------
 
         print("AppTools initialized with available tool modules.")
 
@@ -38,6 +34,7 @@ class AppTools:
         print(f"AppTools: Calling UtilityFunctions.tell_time with timezone={timezone}")
         return self.utility_functions.tell_time(timezone)
 
+    # --- Camera Tools ---
     def money_counter(self):
         """
         Activates the actual currency detector to count money from the camera feed.
@@ -48,6 +45,15 @@ class AppTools:
         # Call the real money counting function from the CurrencyDetector
         return self.currency_detector.count_money_from_camera(duration_seconds=20)
 
+    def describe_scene(self):
+        """
+        Captures a frame and provides a natural language description of
+        recognizable objects in the camera's view.
+        (Matches the LLM tool definition name: 'describe_scene')
+        """
+        print("AppTools: Activating VisionTools for scene description...")
+        return self.vision_tools.describe_object_in_view()
+
     # --- Resource Management ---
     def release_resources(self):
         """
@@ -57,4 +63,5 @@ class AppTools:
         print("AppTools: Releasing resources...")
         if self.currency_detector:
             self.currency_detector.release_camera()
-
+        if self.vision_tools:
+            self.vision_tools.release_camera()

@@ -1,5 +1,6 @@
 from pathlib import Path
 from src.utils import find_project_root
+import torch.cuda as cuda
 
 #----------------------------------------------------------------------------
                                 # MAIN DIRS
@@ -10,21 +11,26 @@ MODEL_DIR: Path = ROOT_DIR / 'models'
 DATA_DIR: Path = ROOT_DIR / 'shared_data'
 LOGS_DIR: Path = ROOT_DIR / 'system_logs'
 CONFIGS_DIR: Path = ROOT_DIR / 'system_configs'
-
+GENERIC_YOLO_DIR: Path = MODEL_DIR / 'yolo_models' / 'yolov8n.pt'
 
 #----------------------------------------------------------------------------
-                                # FASTER WHISPER (STT)
+                                # GENERICS
+#----------------------------------------------------------------------------
+CAMERA_INDEX = 1
+
+#----------------------------------------------------------------------------
+                                # FASTER WHISPER (SRT)
 #----------------------------------------------------------------------------
 WHISPER_DIR: Path = MODEL_DIR / 'whisper'
 
 faster_whisper_settings = {
     'WHISPER_MODEL_NAME': "small.en",
-    'CHANNELS': 1,
-    'RATE': 16000,
+    'CHANNELS': 1, # mono-channel
+    'RATE': 16000, # (sample rate. num cycles per second)
     'CHUNK': 1024,
     'RECORD_SECONDS_PER_CHUNK': 6.0,
     'WAVE_OUTPUT_FILENAME': "temp_recording.wav",
-    'DEVICE': 'cpu'
+    'DEVICE': 'cpu' # 'cuda' if cuda.is_available() else 'cpu'
 }
 
 
@@ -47,3 +53,11 @@ ollama_llm_settings = {
 #----------------------------------------------------------------------------
 CURRENCY_MODEL_DIR: Path = MODEL_DIR / 'yolo_models' / 'currency'
 COINS_MODEL_PATH: Path = CURRENCY_MODEL_DIR / 'coins_e40_best.pt'
+
+currency_detector_settings = {
+    'model_path': COINS_MODEL_PATH,
+    'camera_index': CAMERA_INDEX,
+    'confidence_threshold': 0.5,
+    'buffer_size': 10,
+    'stable_frames_required': 5
+}
