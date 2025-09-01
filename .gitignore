@@ -1,5 +1,6 @@
 # PyCharm IDE
 .idea/
+/.idea/
 
 # Virtual environment
 .venv/

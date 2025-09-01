@@ -4,6 +4,7 @@
 from src.utils import UtilityFunctions
 from src.core.detectors.currency_detector import CurrencyDetector  # CurrencyDetector Tool
 from src.core.detectors.vision import VisionTools  # Vision Tools
+from system_configs import settings
 
 
 class AppTools:
@@ -20,7 +21,7 @@ class AppTools:
 
         # --- Initialize Tool Modules ---
         self.currency_detector = CurrencyDetector()
-        self.vision_tools = VisionTools()
+        self.vision_tools = VisionTools(use_gpu=settings.GPU_AVAILABLE) # <-- use gpu if available
         # -------------------------------
 
         print("AppTools initialized with available tool modules.")

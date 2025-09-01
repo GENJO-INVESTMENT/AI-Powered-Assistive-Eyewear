@@ -17,6 +17,7 @@ GENERIC_YOLO_DIR: Path = MODEL_DIR / 'yolo_models' / 'yolov8n.pt'
                                 # GENERICS
 #----------------------------------------------------------------------------
 CAMERA_INDEX = 1
+GPU_AVAILABLE = cuda.is_available()
 
 #----------------------------------------------------------------------------
                                 # FASTER WHISPER (SRT)
@@ -30,7 +31,7 @@ faster_whisper_settings = {
     'CHUNK': 1024,
     'RECORD_SECONDS_PER_CHUNK': 6.0,
     'WAVE_OUTPUT_FILENAME': "temp_recording.wav",
-    'DEVICE': 'cpu' # 'cuda' if cuda.is_available() else 'cpu'
+    'DEVICE': 'cuda' if GPU_AVAILABLE else 'cpu'
 }
 
 
@@ -61,3 +62,11 @@ currency_detector_settings = {
     'buffer_size': 10,
     'stable_frames_required': 5
 }
+
+
+#----------------------------------------------------------------------------
+                                # READER
+#----------------------------------------------------------------------------
+LAYOUT_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis'
+
+
