@@ -66,3 +66,10 @@ class AppTools:
             self.currency_detector.release_camera()
         if self.vision_tools:
             self.vision_tools.release_camera()
+
+
+if __name__ == "__main__":
+    tools = AppTools()
+
+    def run():
+        return True
