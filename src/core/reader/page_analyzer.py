@@ -66,19 +66,3 @@ class PageAnalyzer:
         except Exception as e:
             logger.error(f"An error occurred during layout analysis: {e}")
             return []
-
-
-# Example of how to use the PageAnalyzer class
-if __name__ == '__main__':
-    # For testing purposes, we use a placeholder image.
-    analyzer = PageAnalyzer()
-
-    # Analyze the sample image from the mock data
-    detected_blocks = analyzer.analyze_layout('data/sample_2.PNG')
-
-    if detected_blocks:
-        print("Detected Content Blocks:")
-        for block in detected_blocks:
-            print(f"  - Label: {block['label']}\n    BBox: {block['coordinate']}")
-    else:
-        print("Failed to detect any content blocks.")
