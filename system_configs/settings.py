@@ -69,10 +69,12 @@ currency_detector_settings = {
 #----------------------------------------------------------------------------
 LAYOUT_ANALYSIS_MODEL_NAME = 'PP-DocLayout-L'
 LAYOUT_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle' / LAYOUT_ANALYSIS_MODEL_NAME
+IMAGE_CAPTIONING_MODEL_DIR: Path = MODEL_DIR / 'image_captioning'
 
 reader_settings = {
     'layout_model_name': LAYOUT_ANALYSIS_MODEL_NAME,
     'layout_model_dir': LAYOUT_ANALYSIS_MODEL_DIR,
+    'image_captioning_model_dir': IMAGE_CAPTIONING_MODEL_DIR,
     'device': 'cuda' if GPU_AVAILABLE else 'cpu'
 }
 
