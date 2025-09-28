@@ -14,7 +14,7 @@ if project_root not in sys.path:
 
 def main():
     """
-    The main entry point of the AI-Powered Assistive Eyewear application.
+    Main entry point of the system.
     Initializes the Controller and starts its main loop.
     """
     print("Starting AI-Powered Assistive Eyewear application...")
@@ -22,7 +22,7 @@ def main():
     app_controller = Controller()
 
     # Start the controller's main execution loop
-    # This loop will manage all interactions and background processes
+    # This loop manages all interactions and background processes
     app_controller.run()
 
     print("AI-Powered Assistive Eyewear application stopped.")

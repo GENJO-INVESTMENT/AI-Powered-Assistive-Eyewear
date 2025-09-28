@@ -1,4 +1,6 @@
 import cv2
+import torch
+import ultralytics
 from ultralytics import YOLO
 import numpy as np
 import time
@@ -18,11 +20,11 @@ class CurrencyDetector:
 
     def __init__(
             self,
-            model_path = config['model_path'],
-            camera_index = config['camera_index'],
-            confidence_threshold = config['confidence_threshold'],
-            buffer_size = config['buffer_size'],
-            stable_frames_required = config['stable_frames_required']
+            model_path = config.get('model_path', None),
+            camera_index = config.get('camera_index', None),
+            confidence_threshold = config.get('confidence_threshold', None),
+            buffer_size = config.get('buffer_size', None),
+            stable_frames_required = config.get('stable_frames_required', None)
     ):
         """
         Initializes the CurrencyDetector.
@@ -38,6 +40,11 @@ class CurrencyDetector:
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"YOLO model not found at: {model_path}")
 
+
+        # Note: C:\Users\USER\AppData\Local\Programs\Python\Python313\.venv\Lib\site-packages\ultralytics\nn
+        # had to add the kwarg weights_only in torch.load() on line 634 in the file above
+        # return torch.load(file, map_location="cpu", weights_only=False), ...
+        # This prevented some error
         self.model = YOLO(model_path)
         self.cap = cv2.VideoCapture(camera_index)
 

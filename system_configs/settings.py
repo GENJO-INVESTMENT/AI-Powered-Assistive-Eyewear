@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from src.utils import find_project_root
 import torch.cuda as cuda
 
@@ -8,7 +9,7 @@ import torch.cuda as cuda
 
 ROOT_DIR = find_project_root()
 MODEL_DIR: Path = ROOT_DIR / 'models'
-DATA_DIR: Path = ROOT_DIR / 'shared_data'
+CACHE_DIR: Path = ROOT_DIR / 'cached_data'
 LOGS_DIR: Path = ROOT_DIR / 'system_logs'
 CONFIGS_DIR: Path = ROOT_DIR / 'system_configs'
 GENERIC_YOLO_DIR: Path = MODEL_DIR / 'yolo_models' / 'yolov8n.pt'
@@ -53,7 +54,7 @@ ollama_llm_settings = {
                                 # CURRENCY DETECTOR
 #----------------------------------------------------------------------------
 CURRENCY_MODEL_DIR: Path = MODEL_DIR / 'yolo_models' / 'currency'
-COINS_MODEL_PATH: Path = CURRENCY_MODEL_DIR / 'coins_e40_best.pt'
+COINS_MODEL_PATH: Path = CURRENCY_MODEL_DIR / 'yolov8n.pt' # 'coins_e40_best.pt'
 
 currency_detector_settings = {
     'model_path': COINS_MODEL_PATH,
@@ -65,17 +66,25 @@ currency_detector_settings = {
 
 
 #----------------------------------------------------------------------------
-                                # READER
+                                # READER (HEAVILY PADDLE)
 #----------------------------------------------------------------------------
-LAYOUT_ANALYSIS_MODEL_NAME = 'PP-DocLayout-L'
+LAYOUT_ANALYSIS_MODEL_NAME = 'RT-DETR-H_layout_17cls'
+FORMULAR_ANALYSIS_MODEL_NAME = 'PP-FormulaNet-L'
+TABLE_ANALYSIS_MODEL_NAME = 'SLANet'
+
 LAYOUT_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle' / LAYOUT_ANALYSIS_MODEL_NAME
 IMAGE_CAPTIONING_MODEL_DIR: Path = MODEL_DIR / 'image_captioning'
+TABLE_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle_table' / TABLE_ANALYSIS_MODEL_NAME
+FORMULAR_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle_formula' / FORMULAR_ANALYSIS_MODEL_NAME
 
 reader_settings = {
     'layout_model_name': LAYOUT_ANALYSIS_MODEL_NAME,
     'layout_model_dir': LAYOUT_ANALYSIS_MODEL_DIR,
+    'image_captioning_model_name': '',
     'image_captioning_model_dir': IMAGE_CAPTIONING_MODEL_DIR,
+    'table_model_name': TABLE_ANALYSIS_MODEL_NAME,
+    'table_model_dir': TABLE_ANALYSIS_MODEL_DIR,
+    'formula_model_name': FORMULAR_ANALYSIS_MODEL_NAME,
+    'formula_model_dir': FORMULAR_ANALYSIS_MODEL_DIR,
     'device': 'cuda' if GPU_AVAILABLE else 'cpu'
 }
-
-
