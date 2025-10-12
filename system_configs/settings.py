@@ -70,7 +70,7 @@ currency_detector_settings = {
 #----------------------------------------------------------------------------
 LAYOUT_ANALYSIS_MODEL_NAME = 'RT-DETR-H_layout_17cls'
 FORMULAR_ANALYSIS_MODEL_NAME = 'PP-FormulaNet-L'
-TABLE_ANALYSIS_MODEL_NAME = 'SLANet'
+TABLE_ANALYSIS_MODEL_NAME = 'SLANet_plus'
 
 LAYOUT_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle' / LAYOUT_ANALYSIS_MODEL_NAME
 IMAGE_CAPTIONING_MODEL_DIR: Path = MODEL_DIR / 'image_captioning'
@@ -86,5 +86,6 @@ reader_settings = {
     'table_model_dir': TABLE_ANALYSIS_MODEL_DIR,
     'formula_model_name': FORMULAR_ANALYSIS_MODEL_NAME,
     'formula_model_dir': FORMULAR_ANALYSIS_MODEL_DIR,
-    'device': 'cuda' if GPU_AVAILABLE else 'cpu'
+    'device': 'cuda' if GPU_AVAILABLE else 'cpu',
+    'ocr_languages': ['en']
 }

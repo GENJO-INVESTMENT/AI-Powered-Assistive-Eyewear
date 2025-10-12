@@ -17,7 +17,7 @@ def main():
     Main entry point of the system.
     Initializes the Controller and starts its main loop.
     """
-    print("Starting AI-Powered Assistive Eyewear application...")
+    print("Starting Azoora application...")
     # Initialize the main application controller
     app_controller = Controller()
 
@@ -25,7 +25,7 @@ def main():
     # This loop manages all interactions and background processes
     app_controller.run()
 
-    print("AI-Powered Assistive Eyewear application stopped.")
+    print("Azoora application stopped.")
 
 if __name__ == "__main__":
     main()
