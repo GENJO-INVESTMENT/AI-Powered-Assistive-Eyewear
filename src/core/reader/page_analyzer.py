@@ -161,9 +161,9 @@ class PageAnalyzer:
 if __name__ == "__main__":
     analyzer = PageAnalyzer()
     blocks = analyzer.analyze_layout(
-        image_path="data/test_5.PNG",
+        image_path="data/test_1.PNG",
         visualize=True,
-        expand=True
+        expand=False
     )
 
     print(

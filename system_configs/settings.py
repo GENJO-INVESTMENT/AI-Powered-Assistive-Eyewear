@@ -68,7 +68,12 @@ currency_detector_settings = {
 #----------------------------------------------------------------------------
                                 # READER (HEAVILY PADDLE)
 #----------------------------------------------------------------------------
-LAYOUT_ANALYSIS_MODEL_NAME = 'RT-DETR-H_layout_17cls'
+LAYOUT_ANALYSIS_MODEL_NAME = 'RT-DETR-H_layout_17cls' # model to detect page blocks - refer to src/core/reader/page_layout.py
+
+TEXT_DETECTION_MODEL_NAME = 'PP-OCRv5_mobile_det'
+TEXT_RECOGNITION_MODEL_NAME = 'PP-OCRv5_mobile_rec'
+TEXT_LINE_ORIENTATION_MODEL_NAME = 'PP-LCNet_x1_0_textline_ori'
+
 FORMULAR_ANALYSIS_MODEL_NAME = 'PP-FormulaNet-L'
 TABLE_ANALYSIS_MODEL_NAME = 'SLANet_plus'
 
@@ -76,6 +81,9 @@ LAYOUT_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle' / LAY
 IMAGE_CAPTIONING_MODEL_DIR: Path = MODEL_DIR / 'image_captioning'
 TABLE_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle_table' / TABLE_ANALYSIS_MODEL_NAME
 FORMULAR_ANALYSIS_MODEL_DIR: Path = MODEL_DIR / 'layout_analysis' / 'paddle_formula' / FORMULAR_ANALYSIS_MODEL_NAME
+TEXT_DETECTION_MODEL_DIR = MODEL_DIR / 'layout_analysis' / 'paddle_text' / TEXT_DETECTION_MODEL_NAME
+TEXT_RECOGNITION_MODEL_DIR = MODEL_DIR / 'layout_analysis' / 'paddle_text' / TEXT_RECOGNITION_MODEL_NAME
+TEXT_LINE_ORIENTATION_MODEL_DIR = MODEL_DIR / 'layout_analysis' / 'paddle_text' / TEXT_LINE_ORIENTATION_MODEL_NAME
 
 reader_settings = {
     'layout_model_name': LAYOUT_ANALYSIS_MODEL_NAME,
@@ -86,6 +94,11 @@ reader_settings = {
     'table_model_dir': TABLE_ANALYSIS_MODEL_DIR,
     'formula_model_name': FORMULAR_ANALYSIS_MODEL_NAME,
     'formula_model_dir': FORMULAR_ANALYSIS_MODEL_DIR,
+    'text_detection_model_name': TEXT_DETECTION_MODEL_NAME,
+    'text_detection_model_dir': TEXT_DETECTION_MODEL_DIR,
+    'text_recognition_model_name': TEXT_RECOGNITION_MODEL_NAME,
+    'text_recognition_model_dir': TEXT_RECOGNITION_MODEL_DIR,
+    'text_line_ori_model_dir': TEXT_LINE_ORIENTATION_MODEL_DIR,
     'device': 'cuda' if GPU_AVAILABLE else 'cpu',
-    'ocr_languages': ['en']
+    'ocr_language': 'en',
 }

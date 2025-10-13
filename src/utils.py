@@ -1,6 +1,13 @@
 from pathlib import Path
 import inspect
 import datetime
+import logging
+
+
+# logger
+def set_logger(name):
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    return logging.getLogger(name)
 
 
 def find_project_root(project_name: str = None) -> Path:

@@ -1,26 +1,23 @@
-Paddle OCR detectable blocks (23):
-    1- document title
-    2- paragraph title
-    3- text
-    4- page number
-    5- abstract
-    6- table of contents
-    7- references
-    8- footnotes
-    9- header
-    10- footer
-    11- algorithm
-    12- formula
-    13- formula number
-    14- image
-    15- figure caption
-    16- table
-    17- table caption
-    18- seal
-    19- figure title
-    20- figure
-    21- header image
-    22- footer image
-    23- list
 
-
+The PaddleOCR layout detection model includes 20 common categories:
+    1. document title
+    2. paragraph title
+    3. text
+    4. page number
+    5. abstract
+    6. table
+    7. references
+    8. footnotes
+    9. header
+    10. footer
+    11. algorithm
+    12. formula
+    13. formula number
+    14. image
+    15. table
+    16. seal
+    17. figure_table title
+    18. chart
+    19. sidebar text
+    20. lists of references
+    21. table caption

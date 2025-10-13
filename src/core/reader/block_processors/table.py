@@ -10,6 +10,7 @@ from time import time
 import easyocr
 # Assuming system_configs.settings is available
 from system_configs.settings import reader_settings as rs
+from src.utils import set_logger
 
 # --- Configuration using reader_settings ---
 TABLE_MODEL_NAME = rs.get('table_model_name', 'SLANet')
@@ -85,9 +86,7 @@ except ImportError:
             }]
 
 # --- Setup Logging ---
-logging.basicConfig(level=logging.INFO,  # Reduced log level to INFO for cleaner output
-                    format='%(asctime)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+logger = set_logger(__name__)
 
 # Define the data structure for a cell in the grid
 CELL_GRID_EMPTY = {'tag': 'EMPTY', 'content_text': ''}
@@ -96,7 +95,7 @@ CELL_GRID_EMPTY = {'tag': 'EMPTY', 'content_text': ''}
 OCR_CELL_IOU_THRESHOLD = 0.5
 
 
-class TableTestProcessor:
+class TableBlockProcessor:
     """
     Table processing logic implementation, now using BATCH OCR for speed optimization,
     and outputting structured JSON for the LLM.
@@ -529,7 +528,7 @@ if __name__ == '__main__':
     logger.info("--- Starting Table Processor Test Harness (Batch OCR & JSON Test) ---")
 
     GENERIC_TEST_PATH = 'data/wn2.PNG'
-    processor = TableTestProcessor()
+    processor = TableBlockProcessor()
 
     os.makedirs('data', exist_ok=True)
 
